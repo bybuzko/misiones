@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Posadas Viva · Gestión Ciudadana y Mapa en Vivo</title>
-  <meta name="description" content="Reportá problemas en tu barrio, consultá el estado del estacionamiento en el centro y encontrá servicios abiertos en Posadas.">
+  <title>Posadas Viva · Reportes Ciudadanos en Tiempo Real</title>
+  <meta name="description" content="Reportá problemas en tu barrio en el mapa de Posadas y seguí su estado en tiempo real.">
 
-  <!-- Google Fonts: Plus Jakarta Sans (Display/Headings) + Inter (Body/UI) -->
+  <!-- Google Fonts: Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
   <!-- Google Material Symbols Rounded -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" />
 
-  <!-- Leaflet CSS para el mapa interactivo real -->
+  <!-- Leaflet CSS (OpenStreetMap) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
   <style>
@@ -22,57 +22,43 @@
        MATERIAL DESIGN 3 — DESIGN TOKENS (Paleta Índigo / Cobalto Moderno)
        ========================================================================== */
     :root {
-      /* Primary (Cobalt / Indigo M3) */
       --md-sys-color-primary: #2B59C3;
       --md-sys-color-on-primary: #FFFFFF;
       --md-sys-color-primary-container: #DAE2FF;
       --md-sys-color-on-primary-container: #001849;
 
-      /* Secondary (Slate Blue M3) */
       --md-sys-color-secondary: #535E78;
       --md-sys-color-on-secondary: #FFFFFF;
       --md-sys-color-secondary-container: #D7E2FF;
       --md-sys-color-on-secondary-container: #0F1B32;
 
-      /* Tertiary (Teal Accent M3) */
       --md-sys-color-tertiary: #006A6A;
-      --md-sys-color-on-tertiary: #FFFFFF;
       --md-sys-color-tertiary-container: #9CF1F0;
       --md-sys-color-on-tertiary-container: #002020;
 
-      /* Surfaces & Neutral Tones */
       --md-sys-color-background: #FAF9FD;
       --md-sys-color-surface: #FAF9FD;
       --md-sys-color-surface-container-lowest: #FFFFFF;
       --md-sys-color-surface-container-low: #F4F3F8;
       --md-sys-color-surface-container: #EEEDF4;
       --md-sys-color-surface-container-high: #E8E7EF;
-      --md-sys-color-surface-container-highest: #E2E1E9;
 
-      /* Text & Outlines */
       --md-sys-color-on-surface: #1A1B20;
       --md-sys-color-on-surface-variant: #44464F;
       --md-sys-color-outline: #757780;
       --md-sys-color-outline-variant: #C5C6D0;
 
-      /* Semantic Status Colors (M3 Harmonized) */
-      --status-green-bg: #D5F5E3;
-      --status-green-fg: #145A32;
-      --status-green-dot: #27AE60;
+      /* Estados de Reportes */
+      --status-nuevo: #D93025;
+      --status-nuevo-bg: #FCE8E6;
+      --status-proceso: #E37400;
+      --status-proceso-bg: #FEF7E0;
+      --status-resuelto: #1E8E3E;
+      --status-resuelto-bg: #E6F4EA;
 
-      --status-amber-bg: #FCF3CF;
-      --status-amber-fg: #7D6608;
-      --status-amber-dot: #F1C40F;
-
-      --status-red-bg: #FADBD8;
-      --status-red-fg: #78281F;
-      --status-red-dot: #E74C3C;
-
-      /* Typography */
       --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 
-      /* Shape & Elevation */
       --shape-xs: 8px;
       --shape-sm: 12px;
       --shape-md: 16px;
@@ -81,13 +67,10 @@
       --shape-full: 9999px;
 
       --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 3px 1px rgba(0, 0, 0, 0.04);
-      --elevation-2: 0 2px 6px 2px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.08);
-      --container-max: 1160px;
+      --elevation-2: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+      --container-max: 1220px;
     }
 
-    /* ==========================================================================
-       BASE & RESET
-       ========================================================================== */
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
@@ -107,7 +90,7 @@
 
     .material-symbols-rounded {
       font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
-      font-size: 22px;
+      font-size: 20px;
       line-height: 1;
       user-select: none;
     }
@@ -122,22 +105,22 @@
     }
 
     /* ==========================================================================
-       MATERIAL 3 BUTTONS & CHIPS
+       BOTONES MATERIAL DESIGN 3
        ========================================================================== */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      height: 44px;
-      padding: 0 22px;
+      height: 42px;
+      padding: 0 20px;
       border-radius: var(--shape-full);
       font-family: var(--font-body);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       border: none;
       cursor: pointer;
-      transition: background-color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
+      transition: background-color 160ms ease, box-shadow 160ms ease, transform 100ms ease;
       white-space: nowrap;
     }
     .btn:active { transform: scale(0.98); }
@@ -147,44 +130,36 @@
       color: var(--md-sys-color-on-primary);
       box-shadow: var(--elevation-1);
     }
-    .btn-filled:hover {
-      background-color: #2149A8;
-      box-shadow: var(--elevation-2);
-    }
+    .btn-filled:hover { background-color: #2149A8; box-shadow: var(--elevation-2); }
 
     .btn-tonal {
       background-color: var(--md-sys-color-secondary-container);
       color: var(--md-sys-color-on-secondary-container);
     }
-    .btn-tonal:hover {
-      background-color: #C7D6FA;
-    }
+    .btn-tonal:hover { background-color: #C7D6FA; }
 
     .btn-outlined {
-      background-color: transparent;
-      color: var(--md-sys-color-primary);
-      border: 1px solid var(--md-sys-color-outline);
+      background-color: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
     }
     .btn-outlined:hover {
-      background-color: rgba(43, 89, 195, 0.06);
-      border-color: var(--md-sys-color-primary);
+      background-color: var(--md-sys-color-surface-container-low);
+      border-color: var(--md-sys-color-outline);
     }
 
-    .btn-lg {
-      height: 52px;
-      padding: 0 26px;
-      font-size: 15.5px;
-    }
+    .btn-lg { height: 50px; padding: 0 26px; font-size: 15px; }
+    .btn-sm { height: 34px; padding: 0 14px; font-size: 12.5px; }
 
     /* ==========================================================================
-       1. TOP APP BAR (M3)
+       1. TOP APP BAR
        ========================================================================== */
     .top-bar {
       position: sticky;
       top: 0;
       z-index: 1000;
-      height: 68px;
-      background-color: rgba(250, 249, 253, 0.88);
+      height: 64px;
+      background-color: rgba(250, 249, 253, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--md-sys-color-outline-variant);
     }
@@ -197,15 +172,14 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-family: var(--font-display);
       font-weight: 800;
       font-size: 20px;
-      color: var(--md-sys-color-on-surface);
     }
     .brand-icon {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
       background: linear-gradient(135deg, var(--md-sys-color-primary), #4B7BEC);
       color: #fff;
@@ -225,7 +199,7 @@
       font-size: 14px;
       font-weight: 500;
       color: var(--md-sys-color-on-surface-variant);
-      transition: background-color 160ms, color 160ms;
+      transition: background-color 150ms, color 150ms;
     }
     .nav-links a:hover {
       background-color: var(--md-sys-color-surface-container-high);
@@ -237,34 +211,30 @@
       font-weight: 600;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 700px) {
       .nav-links .hide-mobile { display: none; }
-      .nav-links a { padding: 8px 12px; font-size: 13.5px; }
     }
 
     /* ==========================================================================
-       2. HERO SECTION (M3 Surface Container + Live Metrics)
+       2. PORTADA (HERO)
        ========================================================================== */
-    .hero {
-      padding: 40px 0 24px;
-    }
+    .hero { padding: 32px 0 24px; }
     .hero-card {
       position: relative;
       border-radius: var(--shape-xl);
       background: linear-gradient(135deg, #162447 0%, #1F4068 55%, #2B59C3 100%);
       color: #FFFFFF;
-      padding: 56px 48px;
+      padding: 48px;
       overflow: hidden;
       box-shadow: var(--elevation-2);
     }
-    /* Patrón geométrico sutil M3 en el fondo */
     .hero-card::after {
       content: "";
       position: absolute;
-      right: -80px;
-      top: -80px;
-      width: 420px;
-      height: 420px;
+      right: -60px;
+      top: -60px;
+      width: 380px;
+      height: 380px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(218, 226, 255, 0.16) 0%, transparent 70%);
       pointer-events: none;
@@ -272,13 +242,13 @@
     .hero-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       padding: 6px 14px;
       border-radius: var(--shape-full);
       background-color: rgba(255, 255, 255, 0.14);
       font-size: 13px;
       font-weight: 500;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .hero-badge .pulse {
       width: 8px;
@@ -287,88 +257,443 @@
       background-color: #58D68D;
     }
     .hero h1 {
-      font-size: clamp(30px, 4.2vw, 48px);
+      font-size: clamp(28px, 4vw, 46px);
       font-weight: 800;
       line-height: 1.12;
-      max-width: 19ch;
-      margin-bottom: 16px;
+      max-width: 20ch;
+      margin-bottom: 14px;
     }
     .hero p.lead {
-      font-size: 17px;
+      font-size: 16.5px;
       line-height: 1.6;
       color: rgba(255, 255, 255, 0.88);
       max-width: 54ch;
-      margin: 0 0 32px;
+      margin: 0 0 28px;
     }
-
-    /* Métricas en vivo (M3 Pill Counters) */
     .live-metrics {
       display: inline-flex;
       flex-wrap: wrap;
       background-color: rgba(10, 18, 42, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: var(--shape-lg);
-      padding: 14px 8px;
-      margin-bottom: 32px;
+      padding: 12px 8px;
+      margin-bottom: 28px;
     }
     .metric-item {
-      padding: 0 22px;
+      padding: 0 20px;
       display: flex;
       flex-direction: column;
     }
-    .metric-item + .metric-item {
-      border-left: 1px solid rgba(255, 255, 255, 0.18);
-    }
+    .metric-item + .metric-item { border-left: 1px solid rgba(255, 255, 255, 0.18); }
     .metric-item strong {
       font-family: var(--font-display);
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 800;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
     .metric-item:first-child strong { color: #9CF1F0; }
-    .metric-item span {
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.78);
-      margin-top: 2px;
-    }
+    .metric-item span { font-size: 12.5px; color: rgba(255, 255, 255, 0.78); margin-top: 2px; }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .hero-actions .btn-hero-primary {
-      background-color: #DAE2FF;
-      color: #001849;
-    }
-    .hero-actions .btn-hero-primary:hover {
-      background-color: #FFFFFF;
-    }
-    .hero-actions .btn-hero-secondary {
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-hero-primary { background-color: #DAE2FF; color: #001849; }
+    .btn-hero-primary:hover { background-color: #FFFFFF; }
+    .btn-hero-secondary {
       background-color: rgba(255, 255, 255, 0.12);
       color: #FFFFFF;
       border: 1px solid rgba(255, 255, 255, 0.3);
     }
-    .hero-actions .btn-hero-secondary:hover {
-      background-color: rgba(255, 255, 255, 0.2);
-    }
+    .btn-hero-secondary:hover { background-color: rgba(255, 255, 255, 0.22); }
 
     @media (max-width: 768px) {
-      .hero { padding: 20px 0 16px; }
-      .hero-card { padding: 32px 22px; border-radius: var(--shape-lg); }
-      .live-metrics { width: 100%; justify-content: space-between; }
-      .metric-item { padding: 0 12px; }
-      .metric-item strong { font-size: 22px; }
+      .hero-card { padding: 32px 20px; border-radius: var(--shape-lg); }
       .hero-actions .btn { width: 100%; }
     }
 
     /* ==========================================================================
-       SECTION HEADERS
+       3. WORKSPACE INTERACTIVO DE MAPA Y CARGA DE REPORTES (OSM + M3)
        ========================================================================== */
-    .section {
-      padding: 40px 0;
+    .workspace-section { padding: 16px 0 40px; }
+
+    /* Barra superior de búsqueda de dirección */
+    .map-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--shape-lg) var(--shape-lg) 0 0;
+      padding: 12px 16px;
     }
+    .search-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+    .m3-input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--shape-full);
+      padding: 0 14px;
+      height: 40px;
+      transition: border-color 150ms;
+    }
+    .m3-input-box:focus-within {
+      border-color: var(--md-sys-color-primary);
+      box-shadow: 0 0 0 2px var(--md-sys-color-primary-container);
+    }
+    .m3-input-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font: inherit;
+      font-size: 13.5px;
+      color: var(--md-sys-color-on-surface);
+      width: 100%;
+    }
+    .input-street { flex: 1; min-width: 200px; max-width: 340px; }
+    .input-num { width: 110px; }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--shape-full);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background-color: var(--md-sys-color-surface-container-lowest);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 150ms;
+    }
+    .filter-pill.active {
+      background-color: var(--md-sys-color-primary-container);
+      border-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary-container);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Contenedor dividido: Sidebar izquierda + Mapa OpenStreetMap derecha */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      background-color: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-top: none;
+      border-radius: 0 0 var(--shape-xl) var(--shape-xl);
+      overflow: hidden;
+      box-shadow: var(--elevation-1);
+      min-height: 640px;
+    }
+
+    /* Sidebar de Reportes */
+    .report-sidebar {
+      padding: 24px;
+      border-right: 1px solid var(--md-sys-color-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      max-height: 680px;
+    }
+    .sidebar-header h2 { font-size: 21px; font-weight: 700; }
+    .sidebar-header p { font-size: 13.5px; color: var(--md-sys-color-on-surface-variant); margin: 4px 0 0; }
+
+    .step-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface);
+    }
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .step-badge.done {
+      background-color: var(--status-resuelto);
+      color: #fff;
+    }
+
+    /* Paso 1: Ubicación */
+    .location-box {
+      background-color: var(--md-sys-color-surface-container-low);
+      border: 1px dashed var(--md-sys-color-outline);
+      border-radius: var(--shape-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--md-sys-color-on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .location-box.pinned {
+      border-style: solid;
+      border-color: var(--status-resuelto);
+      background-color: var(--status-resuelto-bg);
+      color: #145A32;
+    }
+
+    /* Paso 2: Grilla 3x3 de Categorías M3 */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .cat-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: var(--shape-sm);
+      background-color: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .cat-btn .material-symbols-rounded {
+      font-size: 20px;
+      color: var(--md-sys-color-primary);
+    }
+    .cat-btn:hover {
+      background-color: var(--md-sys-color-surface-container-high);
+    }
+    .cat-btn.selected {
+      background-color: var(--md-sys-color-primary-container);
+      border-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Paso 3: Descripción */
+    .m3-textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 12px;
+      border-radius: var(--shape-sm);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background-color: var(--md-sys-color-surface-container-lowest);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      color: var(--md-sys-color-on-surface);
+      resize: vertical;
+      outline: none;
+    }
+    .m3-textarea:focus {
+      border-color: var(--md-sys-color-primary);
+      box-shadow: 0 0 0 2px var(--md-sys-color-primary-container);
+    }
+    .char-counter {
+      text-align: right;
+      font-size: 11.5px;
+      color: var(--md-sys-color-outline);
+    }
+
+    /* Paso 4: Foto opcional */
+    .photo-upload-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: var(--shape-sm);
+      border: 1px dashed var(--md-sys-color-outline);
+      background-color: var(--md-sys-color-surface-container-low);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--md-sys-color-primary);
+      cursor: pointer;
+    }
+    .photo-upload-btn:hover { background-color: var(--md-sys-color-primary-container); }
+    .photo-preview {
+      display: none;
+      position: relative;
+      border-radius: var(--shape-sm);
+      overflow: hidden;
+      height: 110px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .sidebar-footer .btn-filled { flex: 1; }
+
+    /* Contenedor del Mapa OpenStreetMap */
+    .map-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: #E5E3DF;
+    }
+    #report-map {
+      flex: 1;
+      width: 100%;
+      min-height: 520px;
+      z-index: 1;
+    }
+    .map-instruction-pill {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      background-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      padding: 8px 18px;
+      border-radius: var(--shape-full);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--elevation-2);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Marcadores personalizados estilo M3 (como en la captura) */
+    .pv-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--status-nuevo);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--status-nuevo);
+      transition: transform 140ms ease;
+    }
+    .pv-pin:hover { transform: scale(1.14); }
+    .pv-pin.proceso { border-color: var(--status-proceso); color: var(--status-proceso); }
+    .pv-pin.resuelto { border-color: var(--status-resuelto); color: var(--status-resuelto); }
+
+    /* Popup estilo tarjeta M3 dentro de Leaflet */
+    .leaflet-popup-content-wrapper {
+      border-radius: var(--shape-md) !important;
+      padding: 0 !important;
+      box-shadow: var(--elevation-2) !important;
+      overflow: hidden;
+    }
+    .leaflet-popup-content { margin: 0 !important; width: 290px !important; }
+    .popup-card { font-family: var(--font-body); }
+    .popup-img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+      background-color: var(--md-sys-color-surface-container);
+    }
+    .popup-body { padding: 14px 16px; }
+    .popup-cat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--md-sys-color-primary);
+      margin-bottom: 4px;
+    }
+    .popup-text {
+      font-size: 13.5px;
+      color: var(--md-sys-color-on-surface);
+      margin: 0 0 8px;
+      line-height: 1.45;
+    }
+    .popup-meta {
+      font-size: 12px;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-bottom: 12px;
+    }
+    .popup-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .popup-actions button {
+      flex: 1;
+      height: 32px;
+      border-radius: var(--shape-xs);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-low);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--md-sys-color-on-surface);
+    }
+    .popup-actions button:hover {
+      background: var(--md-sys-color-primary-container);
+      border-color: var(--md-sys-color-primary);
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .report-sidebar { border-right: 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); max-height: none; }
+      #report-map { min-height: 400px; }
+    }
+
+    /* ==========================================================================
+       4. SECCIONES INFERIORES (Últimos reportes, Categorías, Comunidad, Footer)
+       ========================================================================== */
+    .section { padding: 36px 0; }
     .section-header {
       display: flex;
       align-items: flex-end;
@@ -376,248 +701,9 @@
       gap: 16px;
       margin-bottom: 24px;
     }
-    .section-title {
-      font-size: clamp(22px, 2.5vw, 28px);
-      font-weight: 700;
-      color: var(--md-sys-color-on-surface);
-    }
-    .section-subtitle {
-      font-size: 15px;
-      color: var(--md-sys-color-on-surface-variant);
-      margin: 6px 0 0;
-      max-width: 62ch;
-    }
-    .section-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--md-sys-color-primary);
-      padding: 6px 12px;
-      border-radius: var(--shape-full);
-      transition: background-color 150ms;
-    }
-    .section-link:hover {
-      background-color: var(--md-sys-color-primary-container);
-    }
+    .section-title { font-size: clamp(22px, 2.5vw, 28px); font-weight: 700; }
+    .section-subtitle { font-size: 15px; color: var(--md-sys-color-on-surface-variant); margin: 6px 0 0; }
 
-    /* ==========================================================================
-       3. ESTACIONAMIENTO EN VIVO (M3 Elevated Card + Interactive Map)
-       ========================================================================== */
-    .parking-card {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      background-color: var(--md-sys-color-surface-container-lowest);
-      border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: var(--shape-xl);
-      overflow: hidden;
-      box-shadow: var(--elevation-1);
-    }
-    .parking-info {
-      padding: 32px;
-      display: flex;
-      flex-direction: column;
-    }
-    .time-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      align-self: flex-start;
-      padding: 4px 12px;
-      border-radius: var(--shape-full);
-      background-color: var(--md-sys-color-tertiary-container);
-      color: var(--md-sys-color-on-tertiary-container);
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-    .parking-diagnosis {
-      font-size: 21px;
-      font-weight: 700;
-      line-height: 1.3;
-      margin-bottom: 22px;
-    }
-
-    /* 3 Stat Tiles M3 */
-    .parking-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .stat-tile {
-      background-color: var(--md-sys-color-surface-container-low);
-      border-radius: var(--shape-md);
-      padding: 14px 12px;
-      border: 1px solid var(--md-sys-color-outline-variant);
-    }
-    .stat-tile .num {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 28px;
-      font-weight: 800;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-tile .label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--md-sys-color-on-surface-variant);
-      margin-top: 8px;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex: none;
-    }
-    .dot-green { background-color: var(--status-green-dot); }
-    .dot-amber { background-color: var(--status-amber-dot); }
-    .dot-red { background-color: var(--status-red-dot); }
-
-    /* Banner informativo de estacionamiento medido */
-    .metered-notice {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      background-color: var(--md-sys-color-surface-container);
-      padding: 14px 16px;
-      border-radius: var(--shape-md);
-      font-size: 13.5px;
-      color: var(--md-sys-color-on-surface-variant);
-      margin-bottom: 24px;
-    }
-    .metered-notice .material-symbols-rounded {
-      color: var(--md-sys-color-primary);
-      font-size: 20px;
-      margin-top: 1px;
-    }
-
-    .parking-actions {
-      margin-top: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .parking-disclaimer {
-      font-size: 12px;
-      color: var(--md-sys-color-outline);
-      margin-top: 12px;
-    }
-
-    /* Mapa derecho */
-    .parking-map-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background-color: var(--md-sys-color-surface-container-high);
-      border-left: 1px solid var(--md-sys-color-outline-variant);
-    }
-    #map {
-      flex: 1;
-      min-height: 420px;
-      width: 100%;
-      z-index: 1;
-    }
-    .sim-clock {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      z-index: 500;
-      background-color: var(--md-sys-color-surface-container-lowest);
-      color: var(--md-sys-color-on-surface);
-      padding: 8px 14px;
-      border-radius: var(--shape-full);
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 16px;
-      box-shadow: var(--elevation-2);
-      display: none;
-      align-items: center;
-      gap: 6px;
-    }
-    .sim-clock.visible { display: inline-flex; }
-    .map-caption {
-      padding: 10px 18px;
-      font-size: 12.5px;
-      color: var(--md-sys-color-on-surface-variant);
-      background-color: var(--md-sys-color-surface-container-low);
-      border-top: 1px solid var(--md-sys-color-outline-variant);
-    }
-
-    @media (max-width: 900px) {
-      .parking-card { grid-template-columns: 1fr; }
-      .parking-info { padding: 24px 20px; }
-      .parking-map-wrap { border-left: 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
-      #map { min-height: 320px; }
-      .parking-actions .btn { flex: 1; }
-    }
-
-    /* ==========================================================================
-       4. APP & ALERTAS (M3 Two-Column Tonal Cards)
-       ========================================================================== */
-    .promo-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    .promo-card {
-      display: flex;
-      gap: 18px;
-      align-items: flex-start;
-      background-color: var(--md-sys-color-surface-container-low);
-      border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: var(--shape-lg);
-      padding: 26px;
-    }
-    .promo-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: var(--shape-md);
-      background-color: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
-      display: grid;
-      place-items: center;
-      flex: none;
-    }
-    .promo-card.tertiary .promo-icon {
-      background-color: var(--md-sys-color-tertiary-container);
-      color: var(--md-sys-color-on-tertiary-container);
-    }
-    .promo-content {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-    .promo-content h3 {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .promo-content p {
-      font-size: 14.5px;
-      color: var(--md-sys-color-on-surface-variant);
-      margin: 0 0 18px;
-    }
-    .promo-actions {
-      margin-top: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    @media (max-width: 768px) {
-      .promo-grid { grid-template-columns: 1fr; }
-      .promo-card { padding: 20px; }
-    }
-
-    /* ==========================================================================
-       5. ÚLTIMOS REPORTES VECINALES (M3 Outlined Media Cards)
-       ========================================================================== */
     .reports-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -630,42 +716,19 @@
       border: 1px solid var(--md-sys-color-outline-variant);
       border-radius: var(--shape-lg);
       overflow: hidden;
-      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      transition: transform 160ms, box-shadow 160ms;
     }
-    .report-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--elevation-2);
-      border-color: var(--md-sys-color-primary);
-    }
+    .report-card:hover { transform: translateY(-2px); box-shadow: var(--elevation-2); }
     .report-thumb {
       width: 100%;
       aspect-ratio: 16 / 10;
       background-color: var(--md-sys-color-surface-container-high);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       color: var(--md-sys-color-outline);
-      position: relative;
-      overflow: hidden;
     }
-    .report-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .report-body {
-      padding: 18px 20px 20px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-    .report-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-    }
+    .report-body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; }
+    .report-meta { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12.5px; }
     .cat-chip {
       background-color: var(--md-sys-color-secondary-container);
       color: var(--md-sys-color-on-secondary-container);
@@ -673,19 +736,7 @@
       padding: 3px 10px;
       border-radius: var(--shape-xs);
     }
-    .report-date {
-      color: var(--md-sys-color-outline);
-    }
-    .report-desc {
-      font-size: 14.5px;
-      color: var(--md-sys-color-on-surface);
-      line-height: 1.5;
-      margin: 0 0 16px;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
+    .report-desc { font-size: 14.5px; margin: 0 0 16px; }
     .status-badge {
       margin-top: auto;
       align-self: flex-start;
@@ -697,65 +748,17 @@
       font-size: 12.5px;
       font-weight: 600;
     }
-    .status-nuevo { background-color: var(--status-red-bg); color: var(--status-red-fg); }
-    .status-proceso { background-color: var(--status-amber-bg); color: var(--status-amber-fg); }
-    .status-resuelto { background-color: var(--status-green-bg); color: var(--status-green-fg); }
+    .status-nuevo { background-color: var(--status-nuevo-bg); color: var(--status-nuevo); }
+    .status-proceso { background-color: var(--status-proceso-bg); color: var(--status-proceso); }
+    .status-resuelto { background-color: var(--status-resuelto-bg); color: var(--status-resuelto); }
 
-    @media (max-width: 860px) {
-      .reports-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 860px) { .reports-grid { grid-template-columns: 1fr; } }
 
-    /* ==========================================================================
-       6. QUÉ PODÉS REPORTAR (M3 Filter / Action Chips Grid)
-       ========================================================================== */
-    .categories-box {
-      background-color: var(--md-sys-color-surface-container-low);
-      border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: var(--shape-xl);
-      padding: 36px;
-    }
-    .chips-cloud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 20px 0 28px;
-    }
-    .m3-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 40px;
-      padding: 0 16px;
-      border-radius: var(--shape-sm);
-      background-color: var(--md-sys-color-surface-container-lowest);
-      border: 1px solid var(--md-sys-color-outline-variant);
-      color: var(--md-sys-color-on-surface);
-      font-size: 14px;
-      font-weight: 500;
-      transition: background-color 150ms, border-color 150ms, color 150ms;
-    }
-    .m3-chip .material-symbols-rounded {
-      font-size: 18px;
-      color: var(--md-sys-color-primary);
-    }
-    .m3-chip:hover {
-      background-color: var(--md-sys-color-primary-container);
-      border-color: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary-container);
-    }
-
-    @media (max-width: 640px) {
-      .categories-box { padding: 24px 20px; }
-    }
-
-    /* ==========================================================================
-       7. COMUNIDAD WHATSAPP & FOOTER (M3 Tonal Container)
-       ========================================================================== */
     .community-banner {
       background-color: var(--md-sys-color-primary-container);
       color: var(--md-sys-color-on-primary-container);
       border-radius: var(--shape-xl);
-      padding: 40px 44px;
+      padding: 38px 44px;
       display: grid;
       grid-template-columns: 1.5fr 1fr;
       gap: 24px;
@@ -770,56 +773,25 @@
       color: var(--md-sys-color-primary);
       margin-bottom: 8px;
     }
-    .community-banner h2 {
-      font-size: clamp(22px, 2.8vw, 30px);
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-    .community-banner p {
-      margin: 0;
-      font-size: 15.5px;
-      opacity: 0.9;
-      max-width: 50ch;
-    }
-    .community-cta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .community-note {
-      font-size: 12.5px;
-      opacity: 0.78;
-    }
+    .community-banner h2 { font-size: clamp(22px, 2.8vw, 28px); font-weight: 800; margin-bottom: 8px; }
+    .community-banner p { margin: 0; font-size: 15px; opacity: 0.9; }
+    .community-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .community-note { font-size: 12.5px; opacity: 0.78; }
 
     @media (max-width: 768px) {
-      .community-banner { grid-template-columns: 1fr; padding: 28px 22px; }
+      .community-banner { grid-template-columns: 1fr; padding: 28px 20px; }
       .community-cta .btn { width: 100%; }
     }
 
     .footer {
-      margin-top: 48px;
+      margin-top: 32px;
       padding: 28px 0 40px;
       border-top: 1px solid var(--md-sys-color-outline-variant);
       font-size: 13.5px;
       color: var(--md-sys-color-on-surface-variant);
     }
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .footer a {
-      color: var(--md-sys-color-primary);
-      font-weight: 500;
-    }
-    .footer a:hover { text-decoration: underline; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+    .footer a { color: var(--md-sys-color-primary); font-weight: 500; }
   </style>
 </head>
 <body>
@@ -827,7 +799,7 @@
   <!-- 1. TOP APP BAR -->
   <header class="top-bar">
     <div class="container top-bar-inner">
-      <a href="#" class="brand" aria-label="Posadas Viva Inicio">
+      <a href="#" class="brand">
         <span class="brand-icon">
           <span class="material-symbols-rounded icon-filled">location_city</span>
         </span>
@@ -836,17 +808,15 @@
 
       <nav class="nav-links" aria-label="Navegación principal">
         <a href="#" class="active hide-mobile">Inicio</a>
-        <a href="#ultimos">Reportes</a>
-        <a href="#estacionar">Estacionar</a>
-        <a href="#que-reportar" class="hide-mobile">Categorías</a>
-        <a href="#app" class="hide-mobile">App</a>
+        <a href="#mapa-reportes">Mapa y Reportes</a>
+        <a href="#ultimos" class="hide-mobile">Recientes</a>
         <a href="#comunidad">Comunidad</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- 2. HERO SECTION -->
+    <!-- 2. PORTADA (HERO) -->
     <section class="hero">
       <div class="container">
         <div class="hero-card">
@@ -858,253 +828,240 @@
           <h1>Reportá lo que hay que arreglar en tu barrio</h1>
           <p class="lead">Un bache, una luz apagada o basura acumulada: sacale una foto, marcalo en el mapa y seguí su estado hasta que se resuelva. Gratis y sin registro.</p>
 
-          <!-- Métricas en vivo -->
-          <div class="live-metrics" aria-label="Estadísticas de reportes">
+          <div class="live-metrics" aria-label="Estadísticas en vivo">
             <div class="metric-item">
-              <strong>274</strong>
+              <strong id="count-total">274</strong>
               <span>reclamos en el mapa</span>
             </div>
             <div class="metric-item">
-              <strong>48</strong>
+              <strong id="count-proceso">48</strong>
               <span>en proceso</span>
             </div>
             <div class="metric-item">
-              <strong>13</strong>
+              <strong id="count-resuelto">13</strong>
               <span>ya se arreglaron</span>
             </div>
           </div>
 
-          <!-- Botones de acción M3 -->
           <div class="hero-actions">
-            <a href="#que-reportar" class="btn btn-lg btn-hero-primary">
+            <a href="#mapa-reportes" class="btn btn-lg btn-hero-primary">
               <span class="material-symbols-rounded">add_a_photo</span>
               Reportar un problema
             </a>
-            <a href="#estacionar" class="btn btn-lg btn-hero-secondary">
-              <span class="material-symbols-rounded">local_parking</span>
-              Dónde estacionar
-            </a>
-            <a href="#ultimos" class="btn btn-lg btn-hero-secondary">
-              <span class="material-symbols-rounded">storefront</span>
-              Comercios abiertos
+            <a href="#mapa-reportes" class="btn btn-lg btn-hero-secondary">
+              <span class="material-symbols-rounded">map</span>
+              Explorar mapa de reportes
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. ESTACIONAMIENTO EN EL CENTRO -->
-    <section class="section" id="estacionar" aria-labelledby="title-parking">
+    <!-- 3. INTERFAZ INTERACTIVA DE COLOCACIÓN DE ÍTEMS Y REPORTES SOBRE OPENSTREETMAP -->
+    <section class="workspace-section" id="mapa-reportes" aria-label="Mapa interactivo de reportes">
       <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title" id="title-parking">¿Dónde estaciono en el centro?</h2>
-            <p class="section-subtitle">Disponibilidad estimada en las 458 cuadras entre las cuatro avenidas, hora por hora, y estado del estacionamiento medido.</p>
+        <!-- Barra superior de búsqueda y filtros -->
+        <div class="map-search-bar">
+          <form class="search-inputs" id="address-search-form">
+            <div class="m3-input-box input-street">
+              <span class="material-symbols-rounded" style="font-size:18px; color:var(--md-sys-color-outline);">search</span>
+              <input type="text" id="search-street" placeholder="Calle: San Lorenzo, Junín, Av. Uruguay...">
+            </div>
+            <div class="m3-input-box input-num">
+              <input type="text" id="search-number" placeholder="Altura">
+            </div>
+            <button type="submit" class="btn btn-filled" style="height:40px;">Buscar</button>
+          </form>
+
+          <div class="filter-pills" role="group" aria-label="Filtrar reportes por estado">
+            <button type="button" class="filter-pill active" data-filter="todos">Todos</button>
+            <button type="button" class="filter-pill" data-filter="nuevo">
+              <span class="dot" style="background:var(--status-nuevo);"></span>Nuevos
+            </button>
+            <button type="button" class="filter-pill" data-filter="proceso">
+              <span class="dot" style="background:var(--status-proceso);"></span>En proceso
+            </button>
+            <button type="button" class="filter-pill" data-filter="resuelto">
+              <span class="dot" style="background:var(--status-resuelto);"></span>Resueltos
+            </button>
           </div>
         </div>
 
-        <article class="parking-card">
-          <div class="parking-info">
-            <span class="time-pill">
-              <span class="material-symbols-rounded" style="font-size: 16px;">schedule</span>
-              <span id="parking-time">Martes, 08:43 h</span>
-            </span>
+        <!-- Panel de carga + Mapa OpenStreetMap -->
+        <div class="workspace-grid">
+          <!-- Columna Izquierda: Formulario paso a paso -->
+          <aside class="report-sidebar">
+            <div class="sidebar-header">
+              <h2>Nuevo reporte</h2>
+              <p>Son cuatro pasos y lleva menos de un minuto.</p>
+            </div>
 
-            <p class="parking-diagnosis" id="parking-diagnosis">
-              Estacionar está difícil. Conviene buscar en los bordes del centro o en playas privadas.
-            </p>
-
-            <div class="parking-stats">
-              <div class="stat-tile">
-                <span class="num" id="stat-green">11</span>
-                <span class="label"><span class="dot dot-green"></span>Fáciles</span>
+            <!-- Paso 1: Ubicación -->
+            <div class="step-block">
+              <div class="step-title">
+                <span class="step-badge" id="badge-step-1">1</span>
+                <span>¿Dónde está?</span>
               </div>
-              <div class="stat-tile">
-                <span class="num" id="stat-amber">215</span>
-                <span class="label"><span class="dot dot-amber"></span>Difíciles</span>
-              </div>
-              <div class="stat-tile">
-                <span class="num" id="stat-red">215</span>
-                <span class="label"><span class="dot dot-red"></span>Casi llenas</span>
+              <div class="location-box" id="location-status">
+                <span>Tocá el mapa en el lugar exacto o usá tu GPS</span>
+                <button type="button" class="btn btn-tonal btn-sm" id="btn-gps">
+                  <span class="material-symbols-rounded" style="font-size:16px;">my_location</span>
+                  Ubicación
+                </button>
               </div>
             </div>
 
-            <div class="metered-notice">
-              <span class="material-symbols-rounded">payments</span>
-              <div>
-                <strong>Ahora se paga el estacionamiento medido.</strong> De lunes a viernes de 7 a 13 y de 16 a 19 h, con 10 minutos de tolerancia.
+            <!-- Paso 2: Categoría -->
+            <div class="step-block">
+              <div class="step-title">
+                <span class="step-badge" id="badge-step-2">2</span>
+                <span>¿Qué pasa?</span>
+              </div>
+              <div class="cat-grid" id="category-grid">
+                <button type="button" class="cat-btn" data-cat="Bache">
+                  <span class="material-symbols-rounded">warning</span>Bache
+                </button>
+                <button type="button" class="cat-btn" data-cat="Luminaria">
+                  <span class="material-symbols-rounded">lightbulb</span>Luminaria
+                </button>
+                <button type="button" class="cat-btn" data-cat="Basura">
+                  <span class="material-symbols-rounded">delete</span>Basura
+                </button>
+                <button type="button" class="cat-btn" data-cat="Poda y árboles">
+                  <span class="material-symbols-rounded">park</span>Poda y árboles
+                </button>
+                <button type="button" class="cat-btn" data-cat="Agua y cloacas">
+                  <span class="material-symbols-rounded">water_drop</span>Agua y cloacas
+                </button>
+                <button type="button" class="cat-btn" data-cat="Veredas">
+                  <span class="material-symbols-rounded">directions_walk</span>Veredas
+                </button>
+                <button type="button" class="cat-btn" data-cat="Cables y postes">
+                  <span class="material-symbols-rounded">cable</span>Cables y postes
+                </button>
+                <button type="button" class="cat-btn" data-cat="Seguridad">
+                  <span class="material-symbols-rounded">shield</span>Seguridad
+                </button>
+                <button type="button" class="cat-btn" data-cat="Otro">
+                  <span class="material-symbols-rounded">add_circle</span>Otro
+                </button>
               </div>
             </div>
 
-            <div class="parking-actions">
-              <a href="#estacionar" class="btn btn-filled">
-                <span class="material-symbols-rounded">map</span>
-                Ver mapa completo
-              </a>
-              <button type="button" class="btn btn-tonal" id="btn-simulate">
-                <span class="material-symbols-rounded" id="sim-icon">play_arrow</span>
-                <span id="sim-text">Simular el día</span>
+            <!-- Paso 3: Descripción -->
+            <div class="step-block">
+              <div class="step-title">
+                <span class="step-badge" id="badge-step-3">3</span>
+                <span>Contalo en una línea</span>
+              </div>
+              <textarea class="m3-textarea" id="report-desc" maxlength="280" placeholder="Ej.: pozo grande frente al número 1850, ya hubo dos motos caídas"></textarea>
+              <div class="char-counter"><span id="char-count">0</span>/280</div>
+            </div>
+
+            <!-- Paso 4: Foto opcional -->
+            <div class="step-block">
+              <div class="step-title">
+                <span class="step-badge">4</span>
+                <span>Sacale una foto <small style="font-weight:400; color:var(--md-sys-color-outline);">(opcional)</small></span>
+              </div>
+              <label class="photo-upload-btn" id="photo-label">
+                <span class="material-symbols-rounded">add_a_photo</span>
+                <span>Sacar o elegir una foto</span>
+                <input type="file" id="photo-input" accept="image/*" hidden>
+              </label>
+              <div class="photo-preview" id="photo-preview">
+                <img id="photo-img" src="" alt="Vista previa del reporte">
+                <button type="button" class="photo-remove" id="photo-remove" aria-label="Quitar foto">
+                  <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="sidebar-footer">
+              <button type="button" class="btn btn-filled" id="btn-submit-report">
+                <span class="material-symbols-rounded">send</span>
+                Enviar reporte
               </button>
+              <button type="button" class="btn btn-outlined" id="btn-cancel-report">Cancelar</button>
             </div>
-            <span class="parking-disclaimer">Estimación estadística basada en flujo histórico por franja horaria.</span>
-          </div>
+          </aside>
 
-          <div class="parking-map-wrap">
-            <div class="sim-clock" id="sim-clock">
-              <span class="material-symbols-rounded" style="font-size:18px; color: var(--md-sys-color-primary);">history_toggle_off</span>
-              <span id="sim-hour">08:00</span>
+          <!-- Columna Derecha: Mapa OpenStreetMap -->
+          <div class="map-stage">
+            <div class="map-instruction-pill">
+              <span class="material-symbols-rounded" style="font-size:18px;">touch_app</span>
+              Hacé clic en el mapa donde está el problema
             </div>
-            <div id="map" role="region" aria-label="Mapa del centro de Posadas"></div>
-            <div class="map-caption" id="map-caption">
-              Cuadrante entre Av. Mitre, Av. Roque Pérez, Av. Corrientes y Av. Roque Sáenz Peña.
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. APP MÓVIL Y ALERTAS METEOROLÓGICAS -->
-    <section class="section" id="app" style="padding-top: 8px;">
-      <div class="container">
-        <div class="promo-grid">
-          <!-- Tarjeta PWA -->
-          <div class="promo-card">
-            <div class="promo-icon">
-              <span class="material-symbols-rounded icon-filled" style="font-size: 28px;">install_mobile</span>
-            </div>
-            <div class="promo-content">
-              <h3>Tené Posadas Viva en tu celular</h3>
-              <p>Instalá la aplicación web progresiva gratis y reportá en dos toques. Ocupa menos de 1 MB y se actualiza automáticamente.</p>
-              <div class="promo-actions">
-                <a href="#app" class="btn btn-filled">
-                  <span class="material-symbols-rounded">android</span>
-                  Android
-                </a>
-                <a href="#app" class="btn btn-outlined">
-                  <span class="material-symbols-rounded">phone_iphone</span>
-                  iPhone
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tarjeta Alertas SMN -->
-          <div class="promo-card tertiary">
-            <div class="promo-icon">
-              <span class="material-symbols-rounded icon-filled" style="font-size: 28px;">thunderstorm</span>
-            </div>
-            <div class="promo-content">
-              <h3>Alertas meteorológicas tempranas</h3>
-              <p>Recibí notificaciones directas en tu dispositivo cuando el Servicio Meteorológico Nacional emita alertas para Posadas.</p>
-              <div class="promo-actions">
-                <a href="#app" class="btn btn-tonal">
-                  <span class="material-symbols-rounded">notifications_active</span>
-                  Activar avisos
-                </a>
-              </div>
-            </div>
+            <div id="report-map" role="region" aria-label="Mapa de OpenStreetMap de Posadas"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. ÚLTIMOS REPORTES VECINALES -->
-    <section class="section" id="ultimos" aria-labelledby="title-reports">
+    <!-- 4. ÚLTIMOS REPORTES VECINALES -->
+    <section class="section" id="ultimos">
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="section-title" id="title-reports">Lo que están reportando los vecinos</h2>
-            <p class="section-subtitle">Últimos reclamos georreferenciados cargados desde distintos barrios de la ciudad.</p>
+            <h2 class="section-title">Lo que están reportando los vecinos</h2>
+            <p class="section-subtitle">Últimos reclamos cargados en el mapa de Posadas.</p>
           </div>
-          <a href="#ultimos" class="section-link">
-            Ver todos en el mapa
-            <span class="material-symbols-rounded" style="font-size: 18px;">arrow_forward</span>
-          </a>
         </div>
 
-        <div class="reports-grid">
-          <!-- Reporte 1 -->
-          <a href="#ultimos" class="report-card">
+        <div class="reports-grid" id="recent-cards">
+          <article class="report-card">
             <div class="report-thumb">
-              <span class="material-symbols-rounded" style="font-size: 44px; opacity: 0.45;">lightbulb</span>
+              <span class="material-symbols-rounded" style="font-size: 42px;">lightbulb</span>
             </div>
             <div class="report-body">
               <div class="report-meta">
                 <span class="cat-chip">Luminaria</span>
-                <span class="report-date">13 dic</span>
+                <span>13 dic</span>
               </div>
-              <p class="report-desc">“No funciona el alumbrado público sobre Av. Jauretche entre Av. Martín Fierro y Av. Chacabuco desde hace tres noches.”</p>
+              <p class="report-desc">“Foco quemado de alumbrado público en vereda, chispea en todo momento y deja la esquina muy oscura.”</p>
               <span class="status-badge status-nuevo">
-                <span class="dot dot-red"></span> Nuevo
+                <span class="dot" style="background:var(--status-nuevo);"></span> Nuevo
               </span>
             </div>
-          </a>
+          </article>
 
-          <!-- Reporte 2 -->
-          <a href="#ultimos" class="report-card">
+          <article class="report-card">
             <div class="report-thumb">
-              <span class="material-symbols-rounded" style="font-size: 44px; opacity: 0.45;">construction</span>
+              <span class="material-symbols-rounded" style="font-size: 42px;">warning</span>
             </div>
             <div class="report-body">
               <div class="report-meta">
-                <span class="cat-chip">Calzada y cuneta</span>
-                <span class="report-date">11 dic</span>
+                <span class="cat-chip">Bache</span>
+                <span>11 dic</span>
               </div>
-              <p class="report-desc">“Requerimiento de cordón cuneta y mejora de calzada en calle 89 (cont. Brasilia) entre 162 y 164. Con lluvias se acumula barro.”</p>
+              <p class="report-desc">“Hundimiento de calzada sobre Av. Urquiza casi Av. Corrientes, peligroso para motos y autos.”</p>
               <span class="status-badge status-proceso">
-                <span class="dot dot-amber"></span> En proceso
+                <span class="dot" style="background:var(--status-proceso);"></span> En proceso
               </span>
             </div>
-          </a>
+          </article>
 
-          <!-- Reporte 3 -->
-          <a href="#ultimos" class="report-card">
+          <article class="report-card">
             <div class="report-thumb">
-              <span class="material-symbols-rounded" style="font-size: 44px; opacity: 0.45;">water_drop</span>
+              <span class="material-symbols-rounded" style="font-size: 42px;">water_drop</span>
             </div>
             <div class="report-body">
               <div class="report-meta">
                 <span class="cat-chip">Agua y cloacas</span>
-                <span class="report-date">10 dic</span>
+                <span>10 dic</span>
               </div>
               <p class="report-desc">“Pérdida de agua potable en la esquina de calle Córdoba y Félix de Azara ya reparada por la cuadrilla.”</p>
               <span class="status-badge status-resuelto">
-                <span class="dot dot-green"></span> Resuelto
+                <span class="dot" style="background:var(--status-resuelto);"></span> Resuelto
               </span>
             </div>
-          </a>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- 6. CATEGORÍAS REPORTABLES -->
-    <section class="section" id="que-reportar">
-      <div class="container">
-        <div class="categories-box">
-          <h2 class="section-title">¿Qué podés reportar en tu barrio?</h2>
-          <p class="section-subtitle">Elegí una categoría para abrir el mapa, marcar la ubicación exacta y subir una foto en menos de un minuto.</p>
-
-          <div class="chips-cloud">
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">warning</span>Baches</a>
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">lightbulb</span>Luces apagadas</a>
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">delete</span>Basura acumulada</a>
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">park</span>Árboles y poda</a>
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">water_drop</span>Pérdidas de agua</a>
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">directions_walk</span>Veredas rotas</a>
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">cable</span>Cables y postes</a>
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">shield</span>Seguridad vial</a>
-            <a href="#que-reportar" class="m3-chip"><span class="material-symbols-rounded">add_circle</span>Otros problemas</a>
-          </div>
-
-          <a href="#que-reportar" class="btn btn-filled btn-lg">
-            <span class="material-symbols-rounded">add_a_photo</span>
-            Cargar un nuevo reporte
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. COMUNIDAD WHATSAPP -->
+    <!-- 5. COMUNIDAD WHATSAPP -->
     <section class="section" id="comunidad">
       <div class="container">
         <div class="community-banner">
@@ -1129,120 +1086,328 @@
   <footer class="footer">
     <div class="container footer-inner">
       <span>¿Algo no funciona? Escribinos a <a href="mailto:contacto@posadasviva.com">contacto@posadasviva.com</a></span>
-      <div class="footer-links">
-        <a href="#app">App móvil</a>
-        <a href="#estacionar">Estacionamiento</a>
-        <a href="#ultimos">Reportes</a>
-        <a href="#">Privacidad</a>
-        <span>Mapa © OpenStreetMap</span>
-      </div>
+      <span>Mapa © colaboradores de OpenStreetMap</span>
     </div>
   </footer>
 
-  <!-- Leaflet JS + Lógica interactiva del mapa y simulación -->
+  <!-- Leaflet JS (OpenStreetMap) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     (function () {
-      // Inicializar mapa centrado en el microcentro de Posadas
-      const map = L.map('map', {
-        center: [-27.3675, -55.8965],
-        zoom: 15,
-        zoomControl: false,
-        scrollWheelZoom: false
+      // 1. Inicializar mapa OpenStreetMap centrado en Posadas
+      const POSADAS_CENTER = [-27.3671, -55.8961];
+      const map = L.map('report-map', {
+        center: POSADAS_CENTER,
+        zoom: 14
       });
 
-      // Capa base minimalista CartoDB Positron (ideal para estilo Material 3)
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
       }).addTo(map);
 
-      // Cuadrícula representativa de cuadras del microcentro (Mitre, Roque Pérez, Corrientes, R. S. Peña)
-      const callesLat = [-27.3625, -27.3642, -27.3659, -27.3676, -27.3693, -27.3710, -27.3727];
-      const callesLng = [-55.9025, -55.9005, -55.8985, -55.8965, -55.8945, -55.8925, -55.8905];
-
-      const segments = [];
-      // Tramos horizontales
-      for (let i = 0; i < callesLat.length; i++) {
-        for (let j = 0; j < callesLng.length - 1; j++) {
-          segments.push([[callesLat[i], callesLng[j]], [callesLat[i], callesLng[j + 1]]]);
+      // Datos iniciales de ejemplo en Posadas
+      let reports = [
+        {
+          id: 1,
+          lat: -27.3652,
+          lng: -55.8948,
+          cat: 'Luminaria',
+          desc: 'Foco quemado de alumbrado público en vereda, chispea en todo momento, es una esquina muy oscura.',
+          status: 'nuevo',
+          date: '27 nov',
+          confirmations: 1,
+          photo: ''
+        },
+        {
+          id: 2,
+          lat: -27.3685,
+          lng: -55.9012,
+          cat: 'Bache',
+          desc: 'Pozo profundo sobre Av. Tambor de Tacuarí antes de llegar a Av. Aguado.',
+          status: 'proceso',
+          date: '04 dic',
+          confirmations: 4,
+          photo: ''
+        },
+        {
+          id: 3,
+          lat: -27.3638,
+          lng: -55.8915,
+          cat: 'Agua y cloacas',
+          desc: 'Pérdida de agua potable en la esquina de calle Córdoba y Félix de Azara ya reparada.',
+          status: 'resuelto',
+          date: '10 dic',
+          confirmations: 2,
+          photo: ''
+        },
+        {
+          id: 4,
+          lat: -27.3720,
+          lng: -55.8975,
+          cat: 'Basura',
+          desc: 'Microbasural acumulado en la esquina desde hace varios días.',
+          status: 'nuevo',
+          date: '14 dic',
+          confirmations: 3,
+          photo: ''
         }
-      }
-      // Tramos verticales
-      for (let j = 0; j < callesLng.length; j++) {
-        for (let i = 0; i < callesLat.length - 1; i++) {
-          segments.push([[callesLat[i], callesLng[j]], [callesLat[i + 1], callesLng[j]]]);
-        }
-      }
+      ];
 
-      const COLORS = { green: '#27AE60', amber: '#F1C40F', red: '#E74C3C' };
-      const polylines = segments.map(coords =>
-        L.polyline(coords, { weight: 4, opacity: 0.85, lineCap: 'round' }).addTo(map)
-      );
+      let activeFilter = 'todos';
+      let markersLayer = L.layerGroup().addTo(map);
+      let draftMarker = null;
+      let selectedCoords = null;
+      let selectedCategory = '';
+      let uploadedPhotoDataUrl = '';
 
-      // Pintar estado según hora (07 a 23 h)
-      function renderHour(hour) {
-        let g = 0, a = 0, r = 0;
-        const isPeak = (hour >= 8 && hour <= 12) || (hour >= 17 && hour <= 19);
-        const isSiesta = (hour >= 13 && hour <= 15);
-
-        polylines.forEach((line, idx) => {
-          // Pseudo-distribución realista: más rojo en el centro, más verde en los bordes
-          const distCenter = Math.abs((idx % 12) - 6);
-          let state = 'green';
-          if (isPeak) {
-            state = distCenter < 2 ? 'red' : (distCenter < 4 ? 'amber' : 'green');
-          } else if (isSiesta) {
-            state = distCenter < 1 ? 'amber' : 'green';
-          } else {
-            state = distCenter < 2 ? 'amber' : 'green';
-          }
-          line.setStyle({ color: COLORS[state] });
-          if (state === 'green') g++; else if (state === 'amber') a++; else r++;
+      // Crear ícono personalizado estilo Posadas Viva (cuadrado redondeado con estado)
+      function createPinIcon(status) {
+        const symbol = status === 'resuelto' ? '✓' : (status === 'proceso' ? '•••' : '!');
+        return L.divIcon({
+          className: '',
+          html: `<div class="pv-pin ${status}">${symbol}</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -14]
         });
-
-        // Escalar proporcionalmente a las 458 cuadras reales
-        const factor = 458 / polylines.length;
-        document.getElementById('stat-green').textContent = Math.round(g * factor);
-        document.getElementById('stat-amber').textContent = Math.round(a * factor);
-        document.getElementById('stat-red').textContent = Math.round(r * factor);
       }
 
-      renderHour(8);
+      // Renderizar pines en el mapa
+      function renderMarkers() {
+        markersLayer.clearLayers();
+        const filtered = activeFilter === 'todos'
+          ? reports
+          : reports.filter(r => r.status === activeFilter);
 
-      // Botón "Simular el día"
-      const btnSim = document.getElementById('btn-simulate');
-      const simIcon = document.getElementById('sim-icon');
-      const simText = document.getElementById('sim-text');
-      const simClock = document.getElementById('sim-clock');
-      const simHour = document.getElementById('sim-hour');
-      let timer = null;
+        filtered.forEach(r => {
+          const marker = L.marker([r.lat, r.lng], { icon: createPinIcon(r.status) });
+          const statusText = r.status === 'nuevo' ? 'Nuevo' : (r.status === 'proceso' ? 'En proceso' : 'Resuelto');
+          const statusColor = r.status === 'nuevo' ? 'var(--status-nuevo)' : (r.status === 'proceso' ? 'var(--status-proceso)' : 'var(--status-resuelto)');
 
-      function stopSim() {
-        clearInterval(timer);
-        timer = null;
-        simIcon.textContent = 'play_arrow';
-        simText.textContent = 'Simular el día';
-        simClock.classList.remove('visible');
-        renderHour(8);
+          const popupHtml = `
+            <div class="popup-card">
+              ${r.photo ? `<img class="popup-img" src="${r.photo}" alt="Foto del reporte">` : ''}
+              <div class="popup-body">
+                <div class="popup-cat">${r.cat}</div>
+                <p class="popup-text">${r.desc}</p>
+                <div class="popup-meta">
+                  <span style="color:${statusColor}; font-weight:700;">● ${statusText}</span> · ${r.date}<br>
+                  ${r.confirmations} ${r.confirmations === 1 ? 'vecino dice' : 'vecinos dicen'} que sigue igual.
+                </div>
+                <div class="popup-actions">
+                  <button type="button" onclick="window.__confirmReport(${r.id})">Sigue igual</button>
+                  <button type="button" onclick="window.__resolveReport(${r.id})">Ya lo arreglaron</button>
+                </div>
+              </div>
+            </div>
+          `;
+          marker.bindPopup(popupHtml);
+          markersLayer.addLayer(marker);
+        });
       }
 
-      btnSim.addEventListener('click', () => {
-        if (timer) return stopSim();
-        let h = 7;
-        simIcon.textContent = 'stop';
-        simText.textContent = 'Detener';
-        simClock.classList.add('visible');
+      // Acciones dentro del popup
+      window.__confirmReport = function (id) {
+        const item = reports.find(r => r.id === id);
+        if (item) {
+          item.confirmations++;
+          renderMarkers();
+        }
+      };
 
-        const tick = () => {
-          if (h > 23) return stopSim();
-          simHour.textContent = `${String(h).padStart(2, '0')}:00 h`;
-          renderHour(h);
-          h++;
+      window.__resolveReport = function (id) {
+        const item = reports.find(r => r.id === id);
+        if (item && item.status !== 'resuelto') {
+          item.status = 'resuelto';
+          const resEl = document.getElementById('count-resuelto');
+          resEl.textContent = parseInt(resEl.textContent, 10) + 1;
+          renderMarkers();
+        }
+      };
+
+      renderMarkers();
+
+      // 2. Colocación de punto en el mapa (Clic o arrastrar)
+      function setDraftLocation(latlng, labelText) {
+        selectedCoords = latlng;
+        if (draftMarker) {
+          draftMarker.setLatLng(latlng);
+        } else {
+          draftMarker = L.marker(latlng, { draggable: true }).addTo(map);
+          draftMarker.on('dragend', () => {
+            selectedCoords = draftMarker.getLatLng();
+          });
+        }
+        const locBox = document.getElementById('location-status');
+        locBox.classList.add('pinned');
+        locBox.innerHTML = `
+          <span><strong>Lugar marcado.</strong> Arrastrá el pin si querés ajustarlo.</span>
+          <span class="material-symbols-rounded" style="font-size:18px;">check_circle</span>
+        `;
+        const b1 = document.getElementById('badge-step-1');
+        b1.classList.add('done');
+        b1.textContent = '✓';
+      }
+
+      map.on('click', (e) => {
+        setDraftLocation(e.latlng);
+      });
+
+      // Botón usar ubicación actual
+      document.getElementById('btn-gps').addEventListener('click', () => {
+        if (!navigator.geolocation) return alert('Tu navegador no soporta geolocalización.');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+            map.setView(latlng, 16);
+            setDraftLocation(latlng);
+          },
+          () => alert('No pudimos acceder a tu ubicación. Marcá el punto haciendo clic directo en el mapa.')
+        );
+      });
+
+      // 3. Selección de categoría
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedCategory = btn.dataset.cat;
+          const b2 = document.getElementById('badge-step-2');
+          b2.classList.add('done');
+          b2.textContent = '✓';
+        });
+      });
+
+      // 4. Contador de caracteres
+      const descInput = document.getElementById('report-desc');
+      const charCount = document.getElementById('char-count');
+      descInput.addEventListener('input', () => {
+        charCount.textContent = descInput.value.length;
+        const b3 = document.getElementById('badge-step-3');
+        if (descInput.value.trim().length > 4) {
+          b3.classList.add('done');
+          b3.textContent = '✓';
+        } else {
+          b3.classList.remove('done');
+          b3.textContent = '3';
+        }
+      });
+
+      // 5. Carga y previsualización de foto
+      const photoInput = document.getElementById('photo-input');
+      const photoPreview = document.getElementById('photo-preview');
+      const photoImg = document.getElementById('photo-img');
+      const photoLabel = document.getElementById('photo-label');
+
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedPhotoDataUrl = ev.target.result;
+          photoImg.src = uploadedPhotoDataUrl;
+          photoPreview.style.display = 'block';
+          photoLabel.style.display = 'none';
         };
-        tick();
-        timer = setInterval(tick, 650);
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('photo-remove').addEventListener('click', () => {
+        uploadedPhotoDataUrl = '';
+        photoInput.value = '';
+        photoPreview.style.display = 'none';
+        photoLabel.style.display = 'flex';
+      });
+
+      // 6. Enviar nuevo reporte y agregarlo al mapa
+      function resetForm() {
+        selectedCoords = null;
+        selectedCategory = '';
+        uploadedPhotoDataUrl = '';
+        if (draftMarker) { map.removeLayer(draftMarker); draftMarker = null; }
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+        descInput.value = '';
+        charCount.textContent = '0';
+        photoInput.value = '';
+        photoPreview.style.display = 'none';
+        photoLabel.style.display = 'flex';
+
+        const locBox = document.getElementById('location-status');
+        locBox.classList.remove('pinned');
+        locBox.innerHTML = `
+          <span>Tocá el mapa en el lugar exacto o usá tu GPS</span>
+          <button type="button" class="btn btn-tonal btn-sm" id="btn-gps-reset">
+            <span class="material-symbols-rounded" style="font-size:16px;">my_location</span>
+            Ubicación
+          </button>
+        `;
+        ['badge-step-1', 'badge-step-2', 'badge-step-3'].forEach((id, i) => {
+          const el = document.getElementById(id);
+          el.classList.remove('done');
+          el.textContent = String(i + 1);
+        });
+      }
+
+      document.getElementById('btn-submit-report').addEventListener('click', () => {
+        if (!selectedCoords) return alert('Por favor, marcá primero el punto en el mapa (Paso 1).');
+        if (!selectedCategory) return alert('Elegí qué tipo de problema es (Paso 2).');
+        if (descInput.value.trim().length < 5) return alert('Escribí una breve descripción del problema (Paso 3).');
+
+        const newReport = {
+          id: Date.now(),
+          lat: selectedCoords.lat,
+          lng: selectedCoords.lng,
+          cat: selectedCategory,
+          desc: descInput.value.trim(),
+          status: 'nuevo',
+          date: 'Hoy',
+          confirmations: 1,
+          photo: uploadedPhotoDataUrl
+        };
+
+        reports.unshift(newReport);
+        const totalEl = document.getElementById('count-total');
+        totalEl.textContent = parseInt(totalEl.textContent, 10) + 1;
+
+        renderMarkers();
+        map.setView([newReport.lat, newReport.lng], 16);
+        resetForm();
+      });
+
+      document.getElementById('btn-cancel-report').addEventListener('click', resetForm);
+
+      // 7. Filtros de estado
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeFilter = pill.dataset.filter;
+          renderMarkers();
+        });
+      });
+
+      // 8. Búsqueda de calle en Posadas vía Nominatim (OpenStreetMap)
+      document.getElementById('address-search-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const street = document.getElementById('search-street').value.trim();
+        const num = document.getElementById('search-number').value.trim();
+        if (!street) return;
+
+        const query = encodeURIComponent(`${street} ${num}, Posadas, Misiones, Argentina`);
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`);
+          const data = await res.json();
+          if (data && data.length) {
+            const latlng = L.latLng(parseFloat(data[0].lat), parseFloat(data[0].lon));
+            map.setView(latlng, 16);
+            setDraftLocation(latlng);
+          } else {
+            alert('No encontramos esa dirección exacta. Probá marcar el punto haciendo clic en el mapa.');
+          }
+        } catch (err) {
+          alert('Error al buscar la dirección. Marcá el punto directamente en el mapa.');
+        }
       });
     })();
   </script>
